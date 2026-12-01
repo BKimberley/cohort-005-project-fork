@@ -5,7 +5,7 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Textarea } from "~/components/ui/textarea";
 import { cn, formatRelativeTime } from "~/lib/utils";
-import { describeNoteDraft } from "~/modules/lesson-notes";
+import { describeNoteDraft, type NoteDraftState } from "~/modules/lesson-notes";
 
 export function LessonNote({
   note,
@@ -15,10 +15,7 @@ export function LessonNote({
   const fetcher = useFetcher<{ ok: boolean; error?: string }>();
   const [draft, setDraft] = useState(note?.body ?? "");
   const savedBody = note?.body ?? null;
-  const { length, max, overLimit, unsaved, canSave } = describeNoteDraft(
-    savedBody,
-    draft
-  );
+  const draftState = describeNoteDraft(savedBody, draft);
   const isSaving = fetcher.state !== "idle";
   const error = fetcher.data?.error;
 
@@ -39,15 +36,19 @@ export function LessonNote({
             className="min-h-28 resize-y"
           />
           <div className="flex items-center gap-3">
-            <Button type="submit" size="sm" disabled={isSaving || !canSave}>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isSaving || !draftState.canSave}
+            >
               {isSaving ? "Saving..." : "Save note"}
             </Button>
             <NoteStatus
               error={error}
-              unsaved={unsaved}
+              unsaved={draftState.unsaved}
               updatedAt={note?.updatedAt}
             />
-            <NoteLength length={length} max={max} overLimit={overLimit} />
+            <NoteLength draftState={draftState} />
           </div>
           <p className="text-xs text-muted-foreground">
             Only you can see your notes. Find them again on your Saved page.
@@ -59,13 +60,9 @@ export function LessonNote({
 }
 
 function NoteLength({
-  length,
-  max,
-  overLimit,
+  draftState: { length, max, overLimit },
 }: {
-  length: number;
-  max: number;
-  overLimit: boolean;
+  draftState: NoteDraftState;
 }) {
   return (
     <span
