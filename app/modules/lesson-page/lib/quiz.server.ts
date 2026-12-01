@@ -5,7 +5,6 @@ import {
   quizOptions,
   quizAttempts,
   quizAnswers,
-  QuestionType,
 } from "~/db/schema";
 import { and, desc, eq } from "drizzle-orm";
 
@@ -70,26 +69,15 @@ export type QuestionResult = {
 type QuizQuestion = typeof quizQuestions.$inferSelect;
 
 function correctOptionIdFor(q: QuizQuestion): number | null {
-  if (q.questionType === QuestionType.MultipleChoice) {
-    const opts = db
-      .select()
-      .from(quizOptions)
-      .where(eq(quizOptions.questionId, q.id))
-      .all();
-    const correctOpt = opts.find((o) => o.isCorrect === true);
-    return correctOpt ? correctOpt.id : null;
-  }
-  if (q.questionType === QuestionType.TrueFalse) {
-    const correctOpt = db
-      .select()
-      .from(quizOptions)
-      .where(
-        and(eq(quizOptions.questionId, q.id), eq(quizOptions.isCorrect, true))
-      )
-      .get();
-    return correctOpt ? correctOpt.id : null;
-  }
-  return null;
+  const correctOpt = db
+    .select({ id: quizOptions.id })
+    .from(quizOptions)
+    .where(
+      and(eq(quizOptions.questionId, q.id), eq(quizOptions.isCorrect, true))
+    )
+    .orderBy(quizOptions.id)
+    .get();
+  return correctOpt ? correctOpt.id : null;
 }
 
 function gradeQuestion(
