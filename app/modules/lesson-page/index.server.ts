@@ -19,6 +19,7 @@ export {
 } from "./lib/progress.server";
 export {
   getBestAttempt,
+  getQuizById,
   getQuizByLessonId,
   getQuizWithQuestions,
   computeResult,

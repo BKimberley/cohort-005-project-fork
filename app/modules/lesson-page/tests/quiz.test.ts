@@ -3,6 +3,7 @@ import { QuestionType } from "~/db/schema";
 import {
   computeResult,
   getBestAttempt,
+  getQuizById,
   getQuizByLessonId,
   getQuizWithQuestions,
 } from "../index.server";
@@ -213,5 +214,17 @@ describe("getQuizWithQuestions", () => {
 
   it("returns null for a quiz that does not exist", () => {
     expect(getQuizWithQuestions(9999)).toBeNull();
+  });
+});
+
+describe("getQuizById", () => {
+  it("returns the quiz with the lesson it belongs to", () => {
+    const { quiz } = quizOf(multipleChoice);
+
+    expect(getQuizById(quiz.id)?.lessonId).toBe(lessonId);
+  });
+
+  it("returns undefined for a quiz that does not exist", () => {
+    expect(getQuizById(9999)).toBeUndefined();
   });
 });
