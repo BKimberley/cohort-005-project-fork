@@ -5,6 +5,7 @@ import {
   quizOptions,
   quizAttempts,
   quizAnswers,
+  QuestionType,
 } from "~/db/schema";
 import { and, desc, eq } from "drizzle-orm";
 
@@ -69,7 +70,7 @@ export type QuestionResult = {
 type QuizQuestion = typeof quizQuestions.$inferSelect;
 
 function correctOptionIdFor(q: QuizQuestion): number | null {
-  if (q.questionType === "multiple_choice") {
+  if (q.questionType === QuestionType.MultipleChoice) {
     const opts = db
       .select()
       .from(quizOptions)
@@ -78,7 +79,7 @@ function correctOptionIdFor(q: QuizQuestion): number | null {
     const correctOpt = opts.find((o) => o.isCorrect === true);
     return correctOpt ? correctOpt.id : null;
   }
-  if (q.questionType === "true_false") {
+  if (q.questionType === QuestionType.TrueFalse) {
     const correctOpt = db
       .select()
       .from(quizOptions)
